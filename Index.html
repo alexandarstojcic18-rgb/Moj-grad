@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>3D Grad</title>
+<style>
+body { margin: 0; overflow: hidden; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+
+<script>
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+let light = new THREE.DirectionalLight(0xffffff, 1);
+light.position.set(10, 20, 10);
+scene.add(light);
+
+let groundGeo = new THREE.PlaneGeometry(200, 200);
+let groundMat = new THREE.MeshLambertMaterial({color: 0x555555});
+let ground = new THREE.Mesh(groundGeo, groundMat);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+for (let i = 0; i < 40; i++) {
+  let geo = new THREE.BoxGeometry(
+    Math.random()*5+2,
+    Math.random()*20+5,
+    Math.random()*5+2
+  );
+  let mat = new THREE.MeshLambertMaterial({color: Math.random()*0xffffff});
+  let building = new THREE.Mesh(geo, mat);
+  building.position.set(
+    (Math.random()-0.5)*150,
+    geo.parameters.height/2,
+    (Math.random()-0.5)*150
+  );
+  scene.add(building);
+}
+
+camera.position.y = 2;
+camera.position.z = 5;
+
+let keys = {};
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  if (keys["w"]) camera.position.z -= 0.2;
+  if (keys["s"]) camera.position.z += 0.2;
+  if (keys["a"]) camera.position.x -= 0.2;
+  if (keys["d"]) camera.position.x += 0.2;
+
+  renderer.render(scene, camera);
+}
+
+animate();
+</script>
+
+</body>
+</html>
